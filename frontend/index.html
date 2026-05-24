@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Üniversite Akademik Kaynak Yönetimi</title>
+    <style>
+        /* Frontend ekibi burayı CSS ile modernleştirecek */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Üniversite Departman Sistemi</h1>
+    <hr>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Öğrenci Girişi</h2>
+            <input type="text" id="studentId" placeholder="Öğrenci ID Girin (Örn: 245612)">
+            <button onclick="login()">Giriş Yap</button>
+            <p id="loginError" style="color:red;"></p>
+        </div>
+
+        <div class="card">
+            <h2>Yönetim Paneli</h2>
+            <p>Kurs veya Materyal eklemek/silmek için paneli açın:</p>
+            <button onclick="location.href='admin.html'">Yönetim Formlarına Git</button>
+        </div>
+    </div>
+
+    <h2>Tüm Aktif Kurslar (Genel Vitrin)</h2>
+    <table border="1" cellpadding="10" id="coursesTable">
+        <thead>
+            <tr>
+                <th>Kurs Kodu</th>
+                <th>Kurs Adı</th>
+                <th>Kredi</th>
+                <th>Eğitmen</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <script>
+        // Sayfa yüklendiğinde kurs vitrinini getir
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch('http://localhost:8080/api/courses/')
+                .then(res => res.json())
+                .then(courses => {
+                    const tbody = document.querySelector("#coursesTable tbody");
+                    tbody.innerHTML = courses.map(c => `
+                        <tr>
+                            <td>${c.Id}</td>
+                            <td>${c.Cname}</td>
+                            <td>${c.Credit}</td>
+                            <td>${c.Instructor || 'Atanmadı'}</td>
+                        </tr>
+                    `).join('');
+                });
+        });
+
+        // Öğrenci Login Fonksiyonu
+        function login() {
+            const studentId = document.getElementById("studentId").value;
+            fetch('http://localhost:8080/api/students/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ student_id: studentId })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        // Giriş başarılıysa öğrenci ID'sini tarayıcı hafızasına at ve yönlendir
+                        localStorage.setItem("currentStudentId", studentId);
+                        location.href = "student.html";
+                    } else {
+                        document.getElementById("loginError").innerText = data.message;
+                    }
+                })
+                .catch(() => document.getElementById("loginError").innerText = "Backend sunucusuna bağlanılamadı!");
+        }
+    </script>
+</body>
+
+</html>

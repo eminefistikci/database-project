@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Öğrenci Paneli</title>
+</head>
+
+<body>
+    <button onclick="location.href='index.html'">Çıkış Yap</button>
+    <h1 id="welcomeText">Hoş Geldiniz, Öğrenci</h1>
+    <p id="studentInfo"></p>
+
+    <h2>Kayıtlı Olduğunuz Dersler</h2>
+    <div id="coursesList"></div>
+
+    <h2>Erişebileceğiniz Ders Materyalleri</h2>
+    <table border="1" cellpadding="10" id="materialsTable">
+        <thead>
+            <tr>
+                <th>Ders</th>
+                <th>Materyal Adı</th>
+                <th>Format</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <script>
+        const studentId = localStorage.getItem("currentStudentId");
+        if (!studentId) { location.href = "index.html"; }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Profil ve Dersleri Getir
+            fetch('http://localhost:8080/api/students/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ student_id: studentId })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById("welcomeText").innerText = `Hoş Geldin, ${data.student.Fname} ${data.student.Lname}`;
+                        document.getElementById("studentInfo").innerText = `Sınıf/Yıl: ${data.student.Year}`;
+
+                        const coursesDiv = document.getElementById("coursesList");
+                        coursesDiv.innerHTML = data.courses.map(c => `
+                        <button onclick="loadMaterials('${c.Id}')">${c.Id} - ${c.Cname}</button>
+                    `).join(' ');
+                    }
+                });
+        });
+
+        // Seçilen dersin materyallerini getir
+        function loadMaterials(courseId) {
+            fetch(`http://localhost:8080/api/materials/${courseId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.querySelector("#materialsTable tbody");
+                    tbody.innerHTML = data.materials.map(m => `
+                        <tr>
+                            <td>${courseId}</td>
+                            <td>${m.Title}</td>
+                            <td><strong>${m.Type}</strong></td>
+                            <td><a href="${m.Url}" target="_blank">Kaynağa Git / İndir</a></td>
+                        </tr>
+                    `).join('');
+                });
+        }
+    </script>
+</body>
+
+</html>

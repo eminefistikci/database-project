@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Yönetim Paneli</title>
+</head>
+
+<body>
+    <button onclick="location.href='index.html'">← Ana Sayfaya Dön</button>
+    <h1>Yönetim Paneli (Formlar)</h1>
+    <hr>
+
+    <h3>Yeni Kurs Ekle</h3>
+    <form id="courseForm">
+        <input type="text" id="c_id" placeholder="Kurs Kodu (Örn: CS99)" required><br><br>
+        <input type="text" id="c_name" placeholder="Kurs Adı" required><br><br>
+        <input type="number" id="c_credit" placeholder="Kredi" required><br><br>
+        <input type="text" id="c_ins" placeholder="Eğitmen ID (Örn: 601)" required><br><br>
+        <button type="submit">Kursu Kaydet</button>
+    </form>
+
+    <hr>
+
+    <h3>Kursa Yeni Materyal Ekle</h3>
+    <form id="materialForm">
+        <input type="text" id="m_id" placeholder="Materyal No (Örn: 11)" required><br><br>
+        <input type="text" id="m_course" placeholder="Kurs Kodu (Örn: CS84)" required><br><br>
+        <input type="text" id="m_title" placeholder="Materyal Başlığı" required><br><br>
+        <input type="text" id="m_type" placeholder="Dosya Türü (PDF, Video vb.)" required><br><br>
+        <input type="url" id="m_url" placeholder="İndirme/Yönlendirme Linki (URL)" required><br><br>
+        <button type="submit">Materyali Kaydet</button>
+    </form>
+
+    <script>
+        // Kurs Ekleme Tetikleyicisi
+        document.getElementById("courseForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const payload = {
+                id: document.getElementById("c_id").value,
+                cname: document.getElementById("c_name").value,
+                credit: parseInt(document.getElementById("c_credit").value),
+                ins_id: document.getElementById("c_ins").value
+            };
+            fetch('http://localhost:8080/api/courses/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(res => res.json()).then(data => { alert(data.message); this.reset(); });
+        });
+
+        // Materyal Ekleme Tetikleyicisi
+        document.getElementById("materialForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const payload = {
+                material_id: document.getElementById("m_id").value,
+                course_id: document.getElementById("m_course").value,
+                title: document.getElementById("m_title").value,
+                type: document.getElementById("m_type").value,
+                url: document.getElementById("m_url").value
+            };
+            fetch('http://localhost:8080/api/materials/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(res => res.json()).then(data => { alert(data.message); this.reset(); });
+        });
+    </script>
+</body>
+
+</html>
