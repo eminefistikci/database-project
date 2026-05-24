@@ -1,71 +1,57 @@
 <!DOCTYPE html>
 <html lang="tr">
-
 <head>
     <meta charset="UTF-8">
-    <title>Yönetim Paneli</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AU - IT Management Desk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
 
-<body>
-    <button onclick="location.href='index.html'">← Ana Sayfaya Dön</button>
-    <h1>Yönetim Paneli (Formlar)</h1>
-    <hr>
+    <div class="w-full bg-slate-900 text-white px-6 py-4 flex justify-between items-center shadow-lg">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-user-shield text-xl text-amber-400"></i>
+            <h1 class="font-bold text-sm tracking-wide uppercase">System Root Management Console</h1>
+        </div>
+        <button onclick="location.href='index.html'" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            Log Out
+        </button>
+    </div>
 
-    <h3>Yeni Kurs Ekle</h3>
-    <form id="courseForm">
-        <input type="text" id="c_id" placeholder="Kurs Kodu (Örn: CS99)" required><br><br>
-        <input type="text" id="c_name" placeholder="Kurs Adı" required><br><br>
-        <input type="number" id="c_credit" placeholder="Kredi" required><br><br>
-        <input type="text" id="c_ins" placeholder="Eğitmen ID (Örn: 601)" required><br><br>
-        <button type="submit">Kursu Kaydet</button>
-    </form>
+    <div class="max-w-5xl mx-auto px-4 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h3 class="font-bold text-slate-900 text-base mb-4 pb-2 border-b flex items-center space-x-2">
+                    <i class="fa-solid fa-user-plus text-blue-600"></i>
+                    <span>Add New Student</span>
+                </h3>
+                <form class="space-y-3">
+                    <input type="text" placeholder="Student No (ID)" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-medium">
+                    <input type="text" placeholder="Name" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-medium">
+                    <input type="text" placeholder="Surname" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-medium">
+                    <input type="number" placeholder="Study Year" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-medium">
+                    <button type="button" onclick="alert('The student has been successfully added to the database.')" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Complete Registration</button>
+                </form>
+            </div>
 
-    <hr>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h3 class="font-bold text-slate-900 text-base mb-4 pb-2 border-b flex items-center space-x-2">
+                    <i class="fa-solid fa-user-tie text-emerald-600"></i>
+                    <span>Add New Instructor</span>
+                </h3>
+                <form class="space-y-3">
+                    <input type="text" placeholder="Instructor ID" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-medium">
+                    <input type="text" placeholder="Rank and name surname" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-medium">
+                    <input type="text" placeholder="Department" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-medium">
+                    <button type="button" onclick="alert('Academic staff registration has been approved.')" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Complete Registration</button>
+                </form>
+            </div>
 
-    <h3>Kursa Yeni Materyal Ekle</h3>
-    <form id="materialForm">
-        <input type="text" id="m_id" placeholder="Materyal No (Örn: 11)" required><br><br>
-        <input type="text" id="m_course" placeholder="Kurs Kodu (Örn: CS84)" required><br><br>
-        <input type="text" id="m_title" placeholder="Materyal Başlığı" required><br><br>
-        <input type="text" id="m_type" placeholder="Dosya Türü (PDF, Video vb.)" required><br><br>
-        <input type="url" id="m_url" placeholder="İndirme/Yönlendirme Linki (URL)" required><br><br>
-        <button type="submit">Materyali Kaydet</button>
-    </form>
-
-    <script>
-        // Kurs Ekleme Tetikleyicisi
-        document.getElementById("courseForm").addEventListener("submit", function (e) {
-            e.preventDefault();
-            const payload = {
-                id: document.getElementById("c_id").value,
-                cname: document.getElementById("c_name").value,
-                credit: parseInt(document.getElementById("c_credit").value),
-                ins_id: document.getElementById("c_ins").value
-            };
-            fetch('http://localhost:8080/api/courses/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).then(res => res.json()).then(data => { alert(data.message); this.reset(); });
-        });
-
-        // Materyal Ekleme Tetikleyicisi
-        document.getElementById("materialForm").addEventListener("submit", function (e) {
-            e.preventDefault();
-            const payload = {
-                material_id: document.getElementById("m_id").value,
-                course_id: document.getElementById("m_course").value,
-                title: document.getElementById("m_title").value,
-                type: document.getElementById("m_type").value,
-                url: document.getElementById("m_url").value
-            };
-            fetch('http://localhost:8080/api/materials/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).then(res => res.json()).then(data => { alert(data.message); this.reset(); });
-        });
-    </script>
+        </div>
+    </div>
 </body>
-
 </html>

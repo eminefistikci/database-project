@@ -1,102 +1,152 @@
 <!DOCTYPE html>
 <html lang="tr">
-
 <head>
     <meta charset="UTF-8">
-    <title>Üniversite Akademik Kaynak Yönetimi</title>
-    <style>
-        /* Frontend ekibi burayı CSS ile modernleştirecek */
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .card {
-            border: 1px solid #ccc;
-            padding: 15px;
-            border-radius: 5px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AU - Information System Login Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between">
 
-<body>
-    <h1>Üniversite Departman Sistemi</h1>
-    <hr>
-
-    <div class="grid">
-        <div class="card">
-            <h2>Öğrenci Girişi</h2>
-            <input type="text" id="studentId" placeholder="Öğrenci ID Girin (Örn: 245612)">
-            <button onclick="login()">Giriş Yap</button>
-            <p id="loginError" style="color:red;"></p>
-        </div>
-
-        <div class="card">
-            <h2>Yönetim Paneli</h2>
-            <p>Kurs veya Materyal eklemek/silmek için paneli açın:</p>
-            <button onclick="location.href='admin.html'">Yönetim Formlarına Git</button>
+    <div class="w-full bg-blue-900 text-white py-6 shadow-md">
+        <div class="max-w-7xl mx-auto px-6 flex items-center space-x-4">
+            <i class="fa-solid fa-graduation-cap text-4xl text-amber-400"></i>
+            <div>
+                <h1 class="font-bold text-xl tracking-wider uppercase">Ankara University</h1>
+                <p class="text-xs text-blue-200">Student & Academic Information System Portal Login</p>
+            </div>
         </div>
     </div>
 
-    <h2>Tüm Aktif Kurslar (Genel Vitrin)</h2>
-    <table border="1" cellpadding="10" id="coursesTable">
-        <thead>
-            <tr>
-                <th>Kurs Kodu</th>
-                <th>Kurs Adı</th>
-                <th>Kredi</th>
-                <th>Eğitmen</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
+    <div class="max-w-md w-full mx-auto my-auto px-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/60 overflow-hidden p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-slate-900">System Login</h2>
+                <p class="text-slate-500 text-sm mt-1">Please select your account type to continue.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-6">
+                <button onclick="selectRole('student')" id="tab-student" class="role-tab bg-white text-blue-700 font-semibold text-xs py-2.5 rounded-xl transition-all shadow-sm flex flex-col items-center justify-center space-y-1">
+                    <i class="fa-solid fa-user-graduate text-base"></i>
+                    <span>Student</span>
+                </button>
+                <button onclick="selectRole('instructor')" id="tab-instructor" class="role-tab text-slate-600 font-medium text-xs py-2.5 rounded-xl transition-all flex flex-col items-center justify-center space-y-1">
+                    <i class="fa-solid fa-user-tie text-base"></i>
+                    <span>Instructor</span>
+                </button>
+                <button onclick="selectRole('admin')" id="tab-admin" class="role-tab text-slate-600 font-medium text-xs py-2.5 rounded-xl transition-all flex flex-col items-center justify-center space-y-1">
+                    <i class="fa-solid fa-user-gear text-base"></i>
+                    <span>Admin</span>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label id="idLabel" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">ID Number</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i id="inputIcon" class="fa-solid fa-id-card"></i>
+                        </span>
+                        <input type="text" id="userId" placeholder="Örn: 245612" 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all text-sm font-medium">
+                    </div>
+                </div>
+
+                <button onclick="handleLogin()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-700/10 transition-all flex items-center justify-center space-x-2">
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket text-sm"></i>
+                </button>
+                
+                <p id="loginError" class="text-rose-600 text-xs font-medium text-center mt-2 min-h-[20px]"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full bg-slate-200 text-center py-4 border-t border-slate-300 text-xs text-slate-500 font-medium">
+        © 2026 Ankara University Directorate of Information Technology. All Rights Reserved.
+    </div>
 
     <script>
-        // Sayfa yüklendiğinde kurs vitrinini getir
-        document.addEventListener("DOMContentLoaded", () => {
-            fetch('http://localhost:8080/api/courses/')
-                .then(res => res.json())
-                .then(courses => {
-                    const tbody = document.querySelector("#coursesTable tbody");
-                    tbody.innerHTML = courses.map(c => `
-                        <tr>
-                            <td>${c.Id}</td>
-                            <td>${c.Cname}</td>
-                            <td>${c.Credit}</td>
-                            <td>${c.Instructor || 'Atanmadı'}</td>
-                        </tr>
-                    `).join('');
-                });
-        });
+        let currentRole = 'student';
 
-        // Öğrenci Login Fonksiyonu
-        function login() {
-            const studentId = document.getElementById("studentId").value;
-            fetch('http://localhost:8080/api/students/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ student_id: studentId })
-            })
+        function selectRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-tab').forEach(el => {
+                el.classList.remove('bg-white', 'text-blue-700', 'font-semibold', 'shadow-sm');
+                el.classList.add('text-slate-600', 'font-medium');
+            });
+
+            const activeTab = document.getElementById(`tab-${role}`);
+            activeTab.classList.remove('text-slate-600', 'font-medium');
+            activeTab.classList.add('bg-white', 'text-blue-700', 'font-semibold', 'shadow-sm');
+
+            const label = document.getElementById('idLabel');
+            const icon = document.getElementById('inputIcon');
+            const input = document.getElementById('userId');
+
+            if(role === 'student') {
+                label.innerText = "Student Number (ID)";
+                icon.className = "fa-solid fa-id-card";
+                input.placeholder = "Ex: 245612";
+            } else if(role === 'instructor') {
+                label.innerText = "Instructor ID";
+                icon.className = "fa-solid fa-user-tie";
+                input.placeholder = "Ex: 601";
+            } else {
+                label.innerText = "Admin ID";
+                icon.className = "fa-solid fa-user-gear";
+                input.placeholder = "Ex: admin";
+            }
+        }
+
+        function handleLogin() {
+            const userId = document.getElementById("userId").value.trim();
+            const errorDiv = document.getElementById("loginError");
+            errorDiv.innerText = "";
+
+            if(!userId) {
+                errorDiv.innerText = "Please enter a valid credential!";
+                return;
+            }
+
+            if(currentRole === 'admin') {
+                if(userId.toLowerCase() === 'admin') {
+                    location.href = "admin.html";
+                } else {
+                    errorDiv.innerText = "Invalid admin credential!";
+                }
+                return;
+            }
+
+            // Öğrenci Giriş İsteği
+            if(currentRole === 'student') {
+                fetch('http://localhost:8080/api/students/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: userId })
+                })
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
-                        // Giriş başarılıysa öğrenci ID'sini tarayıcı hafızasına at ve yönlendir
-                        localStorage.setItem("currentStudentId", studentId);
+                        localStorage.setItem("currentStudentId", userId);
                         location.href = "student.html";
                     } else {
-                        document.getElementById("loginError").innerText = data.message;
+                        errorDiv.innerText = "Registered student not found!";
                     }
-                })
-                .catch(() => document.getElementById("loginError").innerText = "Backend sunucusuna bağlanılamadı!");
+                }).catch(() => errorDiv.innerText = "System connection error!");
+            }
+
+            // Öğretmen Giriş İsteği
+            if(currentRole === 'instructor') {
+                // Not: Arkadaşının backendinde hocalar için doğrudan login ucu yoksa, 
+                // eğitmen bilgilerini ve dersleri çekmek için ID'yi doğrudan saklayıp panele paslayacağız.
+                localStorage.setItem("currentInstructorId", userId);
+                location.href = "instructor.html"; 
+            }
         }
     </script>
 </body>
-
 </html>
