@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AU - Academic Staff System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+    <header class="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center space-x-3">
+            <span class="bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-xl text-sm tracking-wider">OBS</span>
+            <h2 class="font-bold text-slate-800 text-sm hidden sm:block">Akademik Personel Paneli</h2>
+        </div>
+        <button onclick="localStorage.removeItem('currentInstructorId'); location.href='index.html'" 
+            class="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 border border-slate-200">
+            <i class="fa-solid fa-power-off"></i>
+            <span>Log Out</span>
+        </button>
+    </header>
+
+    <div class="flex flex-1 flex-col lg:flex-row">
+        <aside class="w-full lg:w-80 bg-white border-r border-slate-200 p-6 flex flex-col space-y-6">
+            <div class="flex items-center space-x-4 pb-6 border-b border-slate-100">
+
+                <img id="profileImg" src="photos/default.png" 
+                
+                     class="w-16 h-16 rounded-2xl object-cover ring-4 ring-emerald-50 border border-slate-200" alt="Hoca">
+                <div>
+                    <h3 id="insName" class="font-bold text-slate-900 text-sm">Prof. Dr. Instructor</h3>
+                    <p id="insDept" class="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-semibold inline-block mt-1">Computer Science</p>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>Assigned Courses</span>
+                </h4>
+                <div id="insCoursesList" class="space-y-1.5">
+                    </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-6 lg:p-10 flex flex-col space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex-1 flex flex-col">
+                <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center space-x-3">
+                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="fa-solid fa-file-shield text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 id="activeCourseTitle" class="font-bold text-slate-900 text-base">Course Content Management</h4>
+                        <p class="text-xs text-slate-500">MSelect a course from the left panel to view current materials and add new ones.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse" id="materialsTable">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-4 px-6 font-semibold">Material Title</th>
+                                <th class="py-4 px-6 font-semibold">Type</th>
+                                <th class="py-4 px-6 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <tr>
+                                <td colspan="3" class="text-center py-20 text-slate-400">Please select a course from the left.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="formTriggerSection" class="p-4 bg-slate-50 border-t border-slate-100 text-right hidden">
+                    <button onclick="toggleMaterialForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md transition-all">
+                        <i class="fa-solid fa-plus mr-1.5"></i>Add New Material
+                    </button>
+                </div>
+            </div>
+
+            <div id="materialFormCard" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 hidden">
+                <h3 class="font-bold text-slate-900 text-sm mb-4 pb-2 border-b border-slate-100">New Academic Resource Upload Form</h3>
+                <form id="addMaterialForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="hidden" id="m_course">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Material No ID</label>
+                        <input type="text" id="m_id" placeholder="Ex: 99" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Material  Title</label>
+                        <input type="text" id="m_title" placeholder="Ex: Chapter 3 - SQL" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Format Type</label>
+                        <input type="text" id="m_type" placeholder="PDF, Video, PowerPoint" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Access Link / URL</label>
+                        <input type="url" id="m_url" placeholder="https://drive.google.com/..." required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition-all">
+                    </div>
+                    <div class="md:col-span-2 text-right pt-2">
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all">Save to System</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    // Tarayıcı hafızasından giriş yapan hocanın ID'sini al, yoksa test için 602 yap
+    const insId = localStorage.getItem("currentInstructorId") || "602"; 
+
+    document.addEventListener("DOMContentLoaded", () => {
+    // 1. Giriş yapan ID'ye göre isim ve departman ataması yapıyoruz
+    let instructorFullName = "";
+
+    if (insId === "601") {
+        instructorFullName = "Thomas Anderson";
+        document.getElementById("insName").innerText = "Prof. Dr. Thomas Anderson";
+        document.getElementById("insDept").innerText = "Computer Science";
+        document.getElementById("profileImg").src = "photos/thomas-anderson.jpg";
+    } else if (insId === "602") {
+        instructorFullName = "Elliot Alderson";
+        document.getElementById("insName").innerText = "Doç. Dr. Elliot Alderson";
+        document.getElementById("insDept").innerText = "Computer Science";
+        document.getElementById("profileImg").src = "photos/elliot-alderson.jpg";
+    } else if (insId === "603") {
+        instructorFullName = "Alan Turing";
+        document.getElementById("insName").innerText = "Prof. Dr. Alan Turing";
+        document.getElementById("insDept").innerText = "Computer Science";
+        document.getElementById("profileImg").src = "photos/Alan-Turing.webp";
+    } else if (insId === "501") {
+        instructorFullName = "Walter White";
+        document.getElementById("insName").innerText = "Prof. Dr. Walter White";
+        document.getElementById("insDept").innerText = "Science";
+        document.getElementById("profileImg").src = "photos/Walter_White.png";
+    } else if (insId === "502") {
+        instructorFullName = "Sheldon Cooper";
+        document.getElementById("insName").innerText = "Prof. Dr. Sheldon Cooper";
+        document.getElementById("insDept").innerText = "Science";
+        document.getElementById("profileImg").src = "photos/sheldon-cooper.webp";
+    } else if (insId === "701") {
+        instructorFullName = "Tony Stark";
+        document.getElementById("insName").innerText = "Prof. Dr. Tony Stark";
+        document.getElementById("insDept").innerText = "Electronic";
+        document.getElementById("profileImg").src = "photos/tony-stark.webp";
+    } else {
+        document.getElementById("insName").innerText = "Akademisyen (ID: " + insId + ")";
+        document.getElementById("insDept").innerText = "Genel Kadro";
+    }
+
+    // 2. Kursları çek ve artık hocanın tam adına göre filtrele!
+    fetch('http://localhost:8080/api/courses/')
+        .then(res => res.json())
+        .then(courses => {
+            console.log("Backendden Gelen Kurslar:", courses);
+
+            // Filtrelemeyi Instructor kolonundaki metne göre yapıyoruz
+            const filtered = courses.filter(c => {
+                return c.Instructor && c.Instructor.toLowerCase().trim() === instructorFullName.toLowerCase().trim();
+            });
+
+            const listDiv = document.getElementById("insCoursesList");
+            
+            if (filtered.length === 0) {
+                listDiv.innerHTML = `<p class="text-xs text-slate-400 font-medium py-2">You do not have any assigned classes.</p>`;
+                return;
+            }
+
+            listDiv.innerHTML = filtered.map(c => `
+                <button onclick="setActiveCourse(this, '${c.Id || c.id}', '${c.Cname || c.cname}')" 
+                    class="course-btn w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 border border-transparent text-slate-600 hover:bg-slate-50">
+                    <i class="fa-solid fa-graduation-cap text-slate-300"></i>
+                    <span class="truncate">${c.Id || c.id} - ${c.Cname || c.cname}</span>
+                </button>
+            `).join('');
+        })
+        .catch(err => {
+            document.getElementById("insCoursesList").innerHTML = `<p class="text-xs text-rose-500 py-2">Data extraction error!</p>`;
+        });
+});
+    function setActiveCourse(btn, courseId, courseName) {
+        document.querySelectorAll(".course-btn").forEach(el => {
+            el.classList.remove("bg-emerald-50", "text-emerald-700", "border-emerald-100", "font-bold");
+        });
+        btn.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-100", "font-bold");
+        
+        document.getElementById("activeCourseTitle").innerText = `${courseId} - ${courseName}`;
+        document.getElementById("m_course").value = courseId;
+        document.getElementById("formTriggerSection").classList.remove("hidden");
+        document.getElementById("materialFormCard").classList.add("hidden"); 
+        
+        loadMaterials(courseId);
+    }
+
+    function loadMaterials(courseId) {
+        const tbody = document.querySelector("#materialsTable tbody");
+        tbody.innerHTML = `<tr><td colspan="3" class="text-center py-10 text-slate-400">Loading...</td></tr>`;
+
+        fetch(`http://localhost:8080/api/materials/${courseId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.materials || data.materials.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="text-center py-10 text-slate-400">No resources found for this course yet.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = data.materials.map(m => `
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="py-4 px-6 font-semibold text-slate-800">${m.Title || m.title}</td>
+                        <td class="py-4 px-6 text-xs text-slate-500">
+                            <span class="bg-slate-100 px-2 py-0.5 rounded-md border font-medium">${m.Type || m.type}</span>
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <a href="${m.Url || m.url}" target="_blank" class="text-xs text-emerald-600 font-bold hover:underline">Show</a>
+                        </td>
+                    </tr>
+                `).join('');
+            })
+            .catch(() => {
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center py-10 text-rose-500">Materials could not be retrieved.</td></tr>`;
+            });
+    }
+
+    function toggleMaterialForm() {
+        document.getElementById("materialFormCard").classList.toggle("hidden");
+    }
+
+    document.getElementById("addMaterialForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const payload = {
+            material_id: document.getElementById("m_id").value,
+            course_id: document.getElementById("m_course").value,
+            title: document.getElementById("m_title").value,
+            type: document.getElementById("m_type").value,
+            url: document.getElementById("m_url").value
+        };
+        fetch('http://localhost:8080/api/materials/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(res => res.json()).then(data => {
+            alert("Material successfully saved to the system!");
+            this.reset();
+            document.getElementById("materialFormCard").classList.add("hidden");
+            loadMaterials(payload.course_id);
+        });
+    });
+</script>
+</body>
+</html>

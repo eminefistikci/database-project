@@ -1,75 +1,204 @@
 <!DOCTYPE html>
 <html lang="tr">
-
 <head>
     <meta charset="UTF-8">
-    <title>Öğrenci Paneli</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AU - Student Information System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
 
-<body>
-    <button onclick="location.href='index.html'">Çıkış Yap</button>
-    <h1 id="welcomeText">Hoş Geldiniz, Öğrenci</h1>
-    <p id="studentInfo"></p>
+    <header class="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center space-x-3">
+            <span class="bg-blue-900 text-white font-bold px-3 py-1.5 rounded-xl text-sm tracking-wider">OBS</span>
+            <h2 class="font-bold text-slate-800 text-sm hidden sm:block">Student Academic Information Portal</h2>
+        </div>
+        <button onclick="localStorage.removeItem('currentStudentId'); location.href='index.html'" 
+            class="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 border border-slate-200">
+            <i class="fa-solid fa-power-off"></i>
+            <span>Log Out</span>
+        </button>
+    </header>
 
-    <h2>Kayıtlı Olduğunuz Dersler</h2>
-    <div id="coursesList"></div>
+    <div class="flex flex-1 flex-col lg:flex-row">
+        <aside class="w-full lg:w-80 bg-white border-r border-slate-200 p-6 flex flex-col space-y-6">
+            <div class="flex items-center space-x-4 pb-6 border-b border-slate-100">
+                <img id="profileImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop" 
+                     class="w-16 h-16 rounded-2xl object-cover ring-4 ring-blue-50 border border-slate-200" alt="Profil">
+                <div>
+                    <h3 id="welcomeText" class="font-bold text-slate-900 text-sm">Loading...</h3>
+                    <p id="studentYear" class="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-semibold inline-block mt-1">--</p>
+                    <p id="studentNo" class="text-[11px] text-slate-400 font-mono mt-0.5">ID: --</p>
+                </div>
+            </div>
 
-    <h2>Erişebileceğiniz Ders Materyalleri</h2>
-    <table border="1" cellpadding="10" id="materialsTable">
-        <thead>
-            <tr>
-                <th>Ders</th>
-                <th>Materyal Adı</th>
-                <th>Format</th>
-                <th>İşlem</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
+            <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-book-open text-xs"></i>
+                    <span>Current Semester Courses</span>
+                </h4>
+                <div id="coursesList" class="space-y-1.5">
+                    </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-6 lg:p-10">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden min-h-[400px] flex flex-col">
+                <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center space-x-3">
+                    <div class="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                        <i class="fa-solid fa-folder-open text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 id="activeCourseTitle" class="font-bold text-slate-900 text-base">Please Select a Course</h4>
+                        <p class="text-xs text-slate-500">Click on a course from the left menu to list its learning materials.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse" id="materialsTable">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-4 px-6 font-semibold">Material Title</th>
+                                <th class="py-4 px-6 font-semibold">Document Type</th>
+                                <th class="py-4 px-6 font-semibold text-right">Access</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <tr>
+                                <td colspan="3" class="text-center py-20 text-slate-400">
+                                    <i class="fa-solid fa-arrow-left text-2xl block mb-2 text-slate-300"></i>
+                                    No course selected yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
 
     <script>
-        const studentId = localStorage.getItem("currentStudentId");
-        if (!studentId) { location.href = "index.html"; }
+    const studentId = localStorage.getItem("currentStudentId");
+    if (!studentId) { location.href = "index.html"; }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            // Profil ve Dersleri Getir
-            fetch('http://localhost:8080/api/students/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ student_id: studentId })
-            })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        document.getElementById("welcomeText").innerText = `Hoş Geldin, ${data.student.Fname} ${data.student.Lname}`;
-                        document.getElementById("studentInfo").innerText = `Sınıf/Yıl: ${data.student.Year}`;
+    document.addEventListener("DOMContentLoaded", () => {
+        // Öğrenci bilgilerini ve derslerini çekiyoruz
+        fetch('http://localhost:8080/api/students/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ student_id: studentId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                // Profil bilgilerini doldur
+                document.getElementById("welcomeText").innerText = `${data.student.Fname || data.student.fname} ${data.student.Lname || data.student.lname}`;
+                document.getElementById("studentYear").innerText = `${data.student.Year || data.student.year}. Year Student`;
+                document.getElementById("studentNo").innerText = `No: ${studentId}`;
 
-                        const coursesDiv = document.getElementById("coursesList");
-                        coursesDiv.innerHTML = data.courses.map(c => `
-                        <button onclick="loadMaterials('${c.Id}')">${c.Id} - ${c.Cname}</button>
-                    `).join(' ');
-                    }
-                });
+                // Giriş yapan öğrenciye göre profil resmini dinamik yapalım (İsteğe bağlı değiştirebilirsin)
+                if(studentId === "245612") {
+                    document.getElementById("profileImg").src = "photos/rachel.png";
+                } else if(studentId === "231689") {
+                    document.getElementById("profileImg").src = "photos/chandler.jpg";
+                } else if(studentId === "249874") {
+                    document.getElementById("profileImg").src = "photos/pheobe.jpg";
+                }else if(studentId === "231548") {
+                    document.getElementById("profileImg").src = "photos/monica.webp";
+                }else if(studentId === "235130") {
+                    document.getElementById("profileImg").src = "photos/joey.jpg";
+                }else if(studentId === "259584") {
+                    document.getElementById("profileImg").src = "photos/ross.jpg";
+                }
+
+                // Ders listesini oluştur (Hem büyük Id hem küçük id korumalı)
+                const coursesDiv = document.getElementById("coursesList");
+                coursesDiv.innerHTML = data.courses.map(c => {
+                    const actualCourseId = c.Id || c.id || c.ID;
+                    const actualCourseName = c.Cname || c.cname || c.CNAME;
+                    
+                    return `
+                        <button onclick="setActiveCourse(this, '${actualCourseId}', '${actualCourseName}')" 
+                            class="course-btn w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 border border-transparent text-slate-600 hover:bg-slate-50">
+                            <i class="fa-solid fa-circle text-[8px] text-slate-300"></i>
+                            <span class="truncate">${actualCourseId} - ${actualCourseName}</span>
+                        </button>
+                    `;
+                }).join(' ');
+            }
+        })
+        .catch(err => {
+            console.error("Student Loading Error:", err);
         });
+    });
 
-        // Seçilen dersin materyallerini getir
-        function loadMaterials(courseId) {
-            fetch(`http://localhost:8080/api/materials/${courseId}`)
-                .then(res => res.json())
-                .then(data => {
-                    const tbody = document.querySelector("#materialsTable tbody");
-                    tbody.innerHTML = data.materials.map(m => `
-                        <tr>
-                            <td>${courseId}</td>
-                            <td>${m.Title}</td>
-                            <td><strong>${m.Type}</strong></td>
-                            <td><a href="${m.Url}" target="_blank">Kaynağa Git / İndir</a></td>
+    // Aktif dersi işaretleyen ve materyalleri çağıran ara fonksiyon
+    function setActiveCourse(btn, courseId, courseName) {
+        // Diğer butonların aktiflik stilini temizle
+        document.querySelectorAll(".course-btn").forEach(el => {
+            el.classList.remove("bg-blue-50", "text-blue-700", "border-blue-100", "font-bold");
+            el.classList.add("text-slate-600", "hover:bg-slate-50");
+        });
+        
+        // Tıklanan butonu mavi yap
+        btn.classList.add("bg-blue-50", "text-blue-700", "border-blue-100", "font-bold");
+        
+        // Sağ panel başlığını güncelle
+        document.getElementById("activeCourseTitle").innerText = `${courseId} - ${courseName}`;
+        
+        // Materyalleri backendden çek
+        loadMaterials(courseId);
+    }
+
+    // Materyalleri tablore döken ana fonksiyon
+    function loadMaterials(courseId) {
+        const tbody = document.querySelector("#materialsTable tbody");
+        tbody.innerHTML = `<tr><td colspan="3" class="text-center py-20 text-slate-400">Materials are being brought...</td></tr>`;
+
+        fetch(`http://localhost:8080/api/materials/${courseId}`)
+            .then(res => res.json())
+            .then(data => {
+                // Backendden boş veri gelirse veya liste boşsa
+                if (!data.materials || data.materials.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="text-center py-20 text-slate-400"><i class="fa-solid fa-box-open block text-2xl mb-2 text-slate-300"></i>No digital resources available for this course."</td></tr>`;
+                    return;
+                }
+
+                // Tablo satırlarını doldur (Büyük/Küçük harf korumalı)
+                tbody.innerHTML = data.materials.map(m => {
+                    const mTitle = m.Title || m.title;
+                    const mType = m.Type || m.type || "Document";
+                    const mUrl = m.Url || m.url || "#";
+
+                    let icon = "fa-file-lines text-slate-400";
+                    if (mType.toUpperCase().includes("PDF")) icon = "fa-file-pdf text-rose-500";
+                    else if (mType.toUpperCase().includes("VIDEO")) icon = "fa-file-video text-blue-500";
+                    else if (mType.toUpperCase().includes("POWERPOINT") || mType.toUpperCase().includes("EXAM")) icon = "fa-file-powerpoint text-amber-500";
+
+                    return `
+                        <tr class="hover:bg-slate-50/60 transition-colors">
+                            <td class="py-4 px-6 font-semibold text-slate-800">${mTitle}</td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center space-x-1.5 text-xs font-medium text-slate-600">
+                                    <i class="fa-solid ${icon}"></i>
+                                    <span>${mType}</span>
+                                </span>
+                            </td>
+                            <td class="py-4 px-6 text-right">
+                                <a href="${mUrl}" target="_blank" class="text-xs bg-slate-900 text-white font-medium px-3 py-1.5 rounded-lg hover:bg-slate-800 transition-all">Show</a>
+                            </td>
                         </tr>
-                    `).join('');
-                });
-        }
-    </script>
+                    `;
+                }).join('');
+            })
+            .catch(err => {
+                console.error("Material withdrawal error:", err);
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center py-20 text-rose-500">A system error occurred while loading materials."</td></tr>`;
+            });
+    }
+</script>
 </body>
-
 </html>
