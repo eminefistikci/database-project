@@ -134,77 +134,66 @@
     </div>
 
     <script>
-        // Tarayıcı hafızasından giriş yapan hocanın ID'sini al, yoksa test için 602 yap
-        const insId = localStorage.getItem("currentInstructorId") || "602";
+        // Tarayıcı hafızasından giriş yapan hocanın ID'sini al, yoksa index.html'e yönlendir
+        const insId = localStorage.getItem("currentInstructorId");
+        if (!insId) {
+            location.href = "index.html";
+        }
 
         document.addEventListener("DOMContentLoaded", () => {
-            // 1. Giriş yapan ID'ye göre isim ve departman ataması yapıyoruz
-            let instructorFullName = "";
+            // Akademisyen bilgilerini ve derslerini çekiyoruz
+            fetch('http://localhost:8080/api/instructors/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ instructor_id: insId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const ins = data.instructor;
+                    const name = `${ins.Fname || ins.fname} ${ins.Lname || ins.lname}`;
+                    const dept = ins.Department || ins.department;
 
-            if (insId === "601") {
-                instructorFullName = "Thomas Anderson";
-                document.getElementById("insName").innerText = "Prof. Dr. Thomas Anderson";
-                document.getElementById("insDept").innerText = "Computer Science";
-                document.getElementById("profileImg").src = "photos/thomas-anderson.jpg";
-            } else if (insId === "602") {
-                instructorFullName = "Elliot Alderson";
-                document.getElementById("insName").innerText = "Doç. Dr. Elliot Alderson";
-                document.getElementById("insDept").innerText = "Computer Science";
-                document.getElementById("profileImg").src = "photos/elliot-alderson.jpg";
-            } else if (insId === "603") {
-                instructorFullName = "Alan Turing";
-                document.getElementById("insName").innerText = "Prof. Dr. Alan Turing";
-                document.getElementById("insDept").innerText = "Computer Science";
-                document.getElementById("profileImg").src = "photos/Alan-Turing.webp";
-            } else if (insId === "501") {
-                instructorFullName = "Walter White";
-                document.getElementById("insName").innerText = "Prof. Dr. Walter White";
-                document.getElementById("insDept").innerText = "Science";
-                document.getElementById("profileImg").src = "photos/Walter_White.png";
-            } else if (insId === "502") {
-                instructorFullName = "Sheldon Cooper";
-                document.getElementById("insName").innerText = "Prof. Dr. Sheldon Cooper";
-                document.getElementById("insDept").innerText = "Science";
-                document.getElementById("profileImg").src = "photos/sheldon-cooper.webp";
-            } else if (insId === "701") {
-                instructorFullName = "Tony Stark";
-                document.getElementById("insName").innerText = "Prof. Dr. Tony Stark";
-                document.getElementById("insDept").innerText = "Electronic";
-                document.getElementById("profileImg").src = "photos/tony-stark.webp";
-            } else {
-                document.getElementById("insName").innerText = "Akademisyen (ID: " + insId + ")";
-                document.getElementById("insDept").innerText = "Genel Kadro";
-            }
+                    document.getElementById("insName").innerText = "Prof. Dr. " + name;
+                    document.getElementById("insDept").innerText = dept;
 
-            // 2. Kursları çek ve artık hocanın tam adına göre filtrele!
-            fetch('http://localhost:8080/api/courses/')
-                .then(res => res.json())
-                .then(courses => {
-                    console.log("Backendden Gelen Kurslar:", courses);
+                    // Profil fotoğrafını ata
+                    let photoUrl = "photos/default.png";
+                    const idStr = String(insId);
+                    if (idStr === "601") photoUrl = "photos/thomas-anderson.jpg";
+                    else if (idStr === "602") photoUrl = "photos/elliot-alderson.jpg";
+                    else if (idStr === "603") photoUrl = "photos/Alan-Turing.webp";
+                    else if (idStr === "501") photoUrl = "photos/Walter_White.png";
+                    else if (idStr === "502") photoUrl = "photos/sheldon-cooper.webp";
+                    else if (idStr === "701") photoUrl = "photos/tony-stark.webp";
+                    else photoUrl = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=200&auto=format&fit=crop";
 
-                    // Filtrelemeyi Instructor kolonundaki metne göre yapıyoruz
-                    const filtered = courses.filter(c => {
-                        return c.Instructor && c.Instructor.toLowerCase().trim() === instructorFullName.toLowerCase().trim();
-                    });
+                    document.getElementById("profileImg").src = photoUrl;
 
+                    // Ders listesini oluştur
                     const listDiv = document.getElementById("insCoursesList");
-
-                    if (filtered.length === 0) {
+                    if (!data.courses || data.courses.length === 0) {
                         listDiv.innerHTML = `<p class="text-xs text-slate-400 font-medium py-2">You do not have any assigned classes.</p>`;
                         return;
                     }
 
-                    listDiv.innerHTML = filtered.map(c => `
-                <button onclick="setActiveCourse(this, '${c.Id || c.id}', '${c.Cname || c.cname}')" 
-                    class="course-btn w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 border border-transparent text-slate-600 hover:bg-slate-50">
-                    <i class="fa-solid fa-graduation-cap text-slate-300"></i>
-                    <span class="truncate">${c.Id || c.id} - ${c.Cname || c.cname}</span>
-                </button>
-            `).join('');
-                })
-                .catch(err => {
-                    document.getElementById("insCoursesList").innerHTML = `<p class="text-xs text-rose-500 py-2">Data extraction error!</p>`;
-                });
+                    listDiv.innerHTML = data.courses.map(c => `
+                        <button onclick="setActiveCourse(this, '${c.Id || c.id}', '${c.Cname || c.cname}')" 
+                            class="course-btn w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 border border-transparent text-slate-600 hover:bg-slate-50">
+                            <i class="fa-solid fa-graduation-cap text-slate-300"></i>
+                            <span class="truncate">${c.Id || c.id} - ${c.Cname || c.cname}</span>
+                        </button>
+                    `).join('');
+                } else {
+                    alert("Instructor details could not be loaded!");
+                    localStorage.removeItem("currentInstructorId");
+                    location.href = "index.html";
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById("insCoursesList").innerHTML = `<p class="text-xs text-rose-500 py-2">Data extraction error!</p>`;
+            });
         });
         function setActiveCourse(btn, courseId, courseName) {
             document.querySelectorAll(".course-btn").forEach(el => {
