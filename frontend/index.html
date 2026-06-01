@@ -141,10 +141,20 @@
 
             // Öğretmen Giriş İsteği
             if(currentRole === 'instructor') {
-                // Not: Arkadaşının backendinde hocalar için doğrudan login ucu yoksa, 
-                // eğitmen bilgilerini ve dersleri çekmek için ID'yi doğrudan saklayıp panele paslayacağız.
-                localStorage.setItem("currentInstructorId", userId);
-                location.href = "instructor.html"; 
+                fetch('http://localhost:8080/api/instructors/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ instructor_id: userId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        localStorage.setItem("currentInstructorId", userId);
+                        location.href = "instructor.html";
+                    } else {
+                        errorDiv.innerText = "Registered instructor not found!";
+                    }
+                }).catch(() => errorDiv.innerText = "System connection error!");
             }
         }
     </script>

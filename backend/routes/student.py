@@ -25,10 +25,10 @@ def login():
         return jsonify({'success': False, 'message': 'Student ID not found!'}), 404
     
     query = '''
-        SELECT c.Id, c.Cname, c.Credit, i.Fname || ' ' || i.Lname AS Instructor
+        SELECT c.Id, c.Cname, c.Credit, COALESCE(i.Fname || ' ' || i.Lname, 'Not Assigned') AS Instructor
         FROM COURSES c
         JOIN ENROLLMENT e ON c.Id = e.Course_id
-        JOIN INSTRUCTORS i ON c.Ins_id = i.Id
+        LEFT JOIN INSTRUCTORS i ON c.Ins_id = i.Id
         WHERE e.Student_id = ?
     '''
     courses = conn.execute(query, (student_id,)).fetchall()
@@ -39,3 +39,25 @@ def login():
         'student': dict(student),
         'courses': [dict(row) for row in courses]
     })
+
+@student_bp.route('/', methods=['POST'])
+def create_student():
+    data = request.json
+    student_id = data.get('id')
+    fname = data.get('fname')
+    lname = data.get('lname')
+    year = data.get('year')
+
+    if not all([student_id, fname, lname, year]):
+        return jsonify({'success': False, 'error': 'All fields (id, fname, lname, year) are required!'}), 400
+
+    conn = get_db_connection()
+    try:
+        conn.execute('INSERT INTO STUDENTS (Id, Fname, Lname, Year) VALUES (?, ?, ?, ?)',
+                     (student_id, fname, lname, year))
+        conn.commit()
+        return jsonify({'success': True, 'message': 'Student added successfully!'}), 201
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+    finally:
+        conn.close()

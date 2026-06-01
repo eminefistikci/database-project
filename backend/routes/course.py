@@ -11,7 +11,7 @@ from routes.student import get_db_connection
 def get_all_courses():
     conn = get_db_connection()
     query = '''
-        SELECT c.Id, c.Cname, c.Credit, i.Fname || ' ' || i.Lname AS Instructor 
+        SELECT c.Id, c.Cname, c.Credit, COALESCE(i.Fname || ' ' || i.Lname, 'Not Assigned') AS Instructor 
         FROM COURSES c
         LEFT JOIN INSTRUCTORS i ON c.Ins_id = i.Id
     '''
